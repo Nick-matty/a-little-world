@@ -1,0 +1,37 @@
+name: Import project files
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download project bundle
+        run: |
+          curl -fsSL --retry 5 --retry-delay 5 --max-time 180 \
+            "https://tmpfiles.org/dl/1797454829.a8ab75aacde0d505/wpAO2ghBn17b/source.tgz" \
+            -o "$RUNNER_TEMP/source.tgz"
+          echo "014e9e6304e532aaa2dc2e05de2748620b9bfc91f81467818ac09c2acc086575  $RUNNER_TEMP/source.tgz" | sha256sum -c -
+
+      - name: Unpack and commit project
+        run: |
+          tar -xzf "$RUNNER_TEMP/source.tgz" -C .
+          rm -f public/source.tgz
+          git rm -f .github/workflows/import-project.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add A Little World, a digital love letter for Grace"
+          git push origin HEAD:main
