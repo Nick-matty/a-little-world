@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.local
+.env.*.local
+*.local
+.DS_Store
+.vercel
+*.tsbuildinfo
+
+# Local test output and temporary source bundles
+shots/
+test-assets/
+public/source.tgz
